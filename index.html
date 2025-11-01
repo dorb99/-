@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוחות משימות AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .tab {
+            background: #f0f0f0;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            background: #e0e0e0;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .board-title {
+            text-align: center;
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .cubes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .cube {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .cube:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .cube.completed {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            box-shadow: 0 6px 25px rgba(76, 175, 80, 0.6);
+        }
+        
+        .tasks-section {
+            margin-top: 30px;
+        }
+        
+        .level-group {
+            margin-bottom: 35px;
+        }
+        
+        .level-group.locked {
+            display: none;
+            pointer-events: none;
+        }
+        
+        .level-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .level-title.locked::after {
+            content: " 🔒";
+        }
+        
+        .task {
+            background: #f8f9fa;
+            border-right: 5px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .task:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+        
+        .task-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-left: 10px;
+            font-size: 1.1em;
+        }
+        
+        .task-content {
+            display: inline;
+            font-size: 1.1em;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .cubes-grid {
+                gap: 10px;
+                max-width: 300px;
+            }
+            
+            .cube {
+                font-size: 1.5em;
+            }
+            
+            .tab {
+                padding: 10px 15px;
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 לוחות משימות בינה מלאכותית</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showBoard(0)">לוח 1: כתיבה יצירתית</button>
+            <button class="tab" onclick="showBoard(1)">לוח 2: מחקר וידע</button>
+            <button class="tab" onclick="showBoard(2)">לוח 3: שפה ותרגום</button>
+            <button class="tab" onclick="showBoard(3)">לוח 4: מתמטיקה ולוגיקה</button>
+            <button class="tab" onclick="showBoard(4)">לוח 5: מדע וטבע</button>
+            <button class="tab" onclick="showBoard(5)">לוח 6: אומנות ועיצוב</button>
+            <button class="tab" onclick="showBoard(6)">לוח 7: משחקים ובידור</button>
+        </div>
+        
+        <h2 class="board-title" id="boardTitle">📝 כתיבה יצירתית</h2>
+        
+        <div class="cubes-grid" id="cubesGrid">
+            <div class="cube" onclick="toggleCube(0)">1</div>
+            <div class="cube" onclick="toggleCube(1)">2</div>
+            <div class="cube" onclick="toggleCube(2)">3</div>
+            <div class="cube" onclick="toggleCube(3)">א</div>
+            <div class="cube" onclick="toggleCube(4)">ב</div>
+            <div class="cube" onclick="toggleCube(5)">ג</div>
+            <div class="cube" onclick="toggleCube(6)">A</div>
+            <div class="cube" onclick="toggleCube(7)">B</div>
+            <div class="cube" onclick="toggleCube(8)">C</div>
+        </div>
+        
+        <div class="tasks-section" id="tasksSection">
+            <!-- Tasks will be loaded here dynamically -->
+        </div>
+    </div>
+    
+    <script>
+        // מערך שמחזיק את מצב הלחיצות (0 או 1) לכל קובייה
+        let cubeStates = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        let currentBoard = 0;
+        
+        // נתוני כל הלוחות
+        const boards = [
+    {
+        title: "📝 כתיבה יצירתית",
+        tasks: [
+            "בקשו מ-AI להציע לכם 5 רעיונות לסיפור על נושא שאתם אוהבים",
+            "בחרו רעיון אחד מהקודמים ובקשו מ-AI ליצור דמות ראשית מעניינת",
+            "בקשו מ-AI לכתוב את המשפט הראשון של הסיפור שלכם",
+            "כתבו בעצמכם את שלושת המשפטים הבאים ובקשו מ-AI לשפר אותם",
+            "תארו את המקום שבו מתרחש הסיפור ובקשו מ-AI להוסיף פרטים מעניינים (ריחות, צלילים, צבעים)",
+            "כתבו שיחה קצרה בין שתי דמויות ובקשו מ-AI להפוך אותה למעניינת יותר",
+            "נתקעתם בעלילה? תארו את הבעיה ובקשו מ-AI להציע 3 דרכים להמשיך",
+            "בקשו מ-AI לעזור לכם לכתוב סוף מפתיע לסיפור",
+            "קחו את כל הסיפור ובקשו מ-AI לתת הצעות לשיפור כללי"
+        ]
+    },
+    {
+        title: "🔍 מחקר וידע",
+        tasks: [
+            "בחרו נושא שמעניין אתכם ובקשו מ-AI להציע 5 כיוונים למחקר עליו",
+            "בחרו כיוון אחד ובקשו מ-AI להציע 10 שאלות מעניינות לחקור",
+            "בקשו מ-AI להסביר מושג מורכב בנושא במילים פשוטות",
+            "תכננו מצגת ובקשו מ-AI לעזור להחליט כמה שקופיות יהיו ומה יהיה סדר הנושאים",
+            "בקשו מ-AI לעזור לנסח טקסט קצר ומעניין לשקופית אחת",
+            "צרו חידון בן 10 שאלות על הנושא שלכם בעזרת AI",
+            "בקשו מ-AI להציע רעיונות לפעילות או הפעלה שתעשו בזמן המצגת",
+            "צרו רשימה של 5 עובדות מפתיעות על הנושא שלכם",
+            "בקשו מ-AI לעזור לכם לכתוב סיכום קצר (3–4 משפטים) של כל המחקר"
+        ]
+    },
+    {
+        title: "🌍 שפה ותרגום",
+        tasks: [
+            "בחרו שפה שתרצו ללמוד ובקשו מ-AI ללמד אתכם 10 מילים בסיסיות",
+            "כתבו משפט בעברית ובקשו מ-AI לתרגם אותו ל-3 שפות שונות",
+            "בקשו מ-AI ללמד אתכם איך להציג את עצמכם (שם, גיל, תחביבים) בשפה חדשה",
+            "כתבו מכתב קצר בשפה זרה ובקשו מ-AI לתקן טעויות ולהסביר אותן",
+            "למדו 5 ביטויים מצחיקים או מעניינים מהשפה שבחרתם",
+            "בקשו מ-AI ליצור כרטיסיות לימוד (מילה + תרגום + משפט לדוגמה)",
+            "תרגמו שיר קצר לעברית בעזרת AI",
+            "בקשו מ-AI לספר לכם על מילה מעניינת שאין לה תרגום מדויק",
+            "כתבו סיפור קצר (5–6 משפטים) בשפה שאתם לומדים"
+        ]
+    },
+    {
+        title: "🔢 מתמטיקה ולוגיקה",
+        tasks: [
+            "בחרו נושא שאתם אוהבים ובקשו מ-AI ליצור 3 בעיות מילוליות מתמטיות עליו",
+            "קחו תרגיל שקשה לכם ובקשו מ-AI להסביר איך לפתור אותו צעד אחר צעד",
+            "בקשו מ-AI ליצור חידה מתמטית מאתגרת (עם פתרון!)",
+            "למדו טריק חישוב מהיר מ-AI (כפל ב-9, אחוזים, ועוד)",
+            "קחו בעיה מתמטית ובקשו מ-AI להראות 2 דרכים שונות לפתור אותה",
+            "צרו משחק מתמטי פשוט לחברים שלכם (עם חוקים ודוגמאות)",
+            "בקשו מ-AI להסביר מושג מתמטי דרך דוגמה מהחיים האמיתיים",
+            "צרו 5 תרגילי אומדן והערכה בעזרת AI",
+            "בקשו מ-AI ליצור אתגר מתמטי שמשלב כמה נושאים שלמדתם"
+        ]
+    },
+    {
+        title: "🔬 מדע וטבע",
+        tasks: [
+            "בחרו תופעה מדעית ובקשו מ-AI להסביר אותה במילים פשוטות",
+            "בקשו מ-AI לעזור לכם לתכנן ניסוי פשוט שאפשר לבצע בבית",
+            "שאלו 'למה?' על משהו שתמיד תהיתם עליו (למשל: למה השמיים כחולים? איך נוצרת חלודה?)",
+            "בקשו מ-AI לעזור לכם ליצור דיאגרמה או איור של תהליך מדעי (מעגל המים, עיכול וכו')",
+            "בחרו שני בעלי חיים או צמחים ובקשו מ-AI להשוות ביניהם",
+            "צרו חידון מדעי עם 10 שאלות מעניינות",
+            "כתבו יומן תצפית — תארו משהו שראיתם בטבע ובקשו מ-AI להסביר מה קורה שם",
+            "בקשו מ-AI להסביר איך פועל מכשיר או המצאה שאתם משתמשים בה",
+            "בקשו מ-AI לתת לכם 5 עובדות מדעיות מפתיעות על נושא שבחרתם"
+        ]
+    },
+    {
+        title: "🎨 אומנות ועיצוב",
+        tasks: [
+            "תארו במילים איזה פוסטר או כרזה תרצו ליצור ובקשו מ-AI לעזור לתכנן אותו",
+            "בקשו מ-AI לעזור לבחור פלטת צבעים שמתאימה למצב רוח או לנושא",
+            "עצבו לוגו — תארו מה תרצו ובקשו מ-AI להציע רעיונות ספציפיים",
+            "רוצים ליצור תמונה? תארו אותה בפירוט (מה יש בה, צבעים, סגנון, אווירה)",
+            "תכננו כיסוי מגניב למחברת ובקשו מ-AI לעזור עם רעיונות",
+            "בקשו מ-AI לעזור לכם ליצור תיאורי דמויות לסיפור (מראה, לבוש, הבעה)",
+            "עצבו הזמנה למסיבה או לאירוע ובקשו מ-AI לעזור עם הרעיון והעיצוב",
+            "תכננו חדר חלומות ובקשו מ-AI לעזור בבחירת צבעים, ריהוט ואווירה",
+            "צרו דף צביעה מקורי — תארו מה יהיה בו ובקשו מ-AI לעזור לתכנן"
+        ]
+    },
+    {
+        title: "🎮 משחקים ובידור",
+        tasks: [
+            "בחרו נושא שאתם אוהבים וצרו עליו חידון טריוויה עם 10 שאלות",
+            "המציאו משחק קלפים חדש ובקשו מ-AI לעזור עם החוקים",
+            "בקשו מ-AI ליצור 5 חידות מאתגרות (עם רמזים!)",
+            "תכננו משחק ציד מטמון ובקשו מ-AI לעזור ברעיונות לחידות ולמסלול",
+            "צרו 10 אתגרים מצחיקים לחברים (תנועות, משימות, חיקויים)",
+            "בקשו מ-AI לעזור לכתוב בדיחות או משחקי מילים על נושא שתבחרו",
+            "תכננו משחק לוח פשוט ובקשו מ-AI לעזור עם חוקים ורעיונות",
+            "תכננו מסלול מכשולים או תחנות לבית או לחצר",
+            "המציאו משחק מילים מקורי ובקשו מ-AI לעזור עם חוקים ודוגמאות"
+        ]
+    }
+];
+
+        // פונקציה להחלפת לוח
+        function showBoard(boardIndex) {
+            currentBoard = boardIndex;
+            
+            // איפוס מערך הקוביות
+            cubeStates = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+            
+            // עדכון הכותרת
+            document.getElementById('boardTitle').textContent = boards[boardIndex].title;
+            
+            // עדכון הטאבים
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach((tab, index) => {
+                if (index === boardIndex) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // איפוס הקוביות
+            const cubes = document.querySelectorAll('.cube');
+            cubes.forEach(cube => {
+                cube.classList.remove('completed');
+            });
+            
+            // טעינת המשימות
+            loadTasks(boardIndex);
+        }
+        
+        // פונקציה לטעינת המשימות
+        function loadTasks(boardIndex) {
+            const tasksSection = document.getElementById('tasksSection');
+            const tasks = boards[boardIndex].tasks;
+            const labels = ['1', '2', '3', 'א', 'ב', 'ג', 'A', 'B', 'C'];
+            
+            let html = '';
+            
+            // רמה 1
+            html += '<div class="level-group" id="level1">';
+            html += '<div class="level-title">רמה 1 - התחלה</div>';
+            for (let i = 0; i < 3; i++) {
+                html += `<div class="task">
+                    <span class="task-number">${labels[i]}</span>
+                    <span class="task-content">${tasks[i]}</span>
+                </div>`;
+            }
+            html += '</div>';
+            
+            // רמה 2
+            html += '<div class="level-group locked" id="level2">';
+            html += '<div class="level-title locked">רמה 2 - פיתוח</div>';
+            for (let i = 3; i < 6; i++) {
+                html += `<div class="task">
+                    <span class="task-number">${labels[i]}</span>
+                    <span class="task-content">${tasks[i]}</span>
+                </div>`;
+            }
+            html += '</div>';
+            
+            // רמה 3
+            html += '<div class="level-group locked" id="level3">';
+            html += '<div class="level-title locked">רמה 3 - אתגר</div>';
+            for (let i = 6; i < 9; i++) {
+                html += `<div class="task">
+                    <span class="task-number">${labels[i]}</span>
+                    <span class="task-content">${tasks[i]}</span>
+                </div>`;
+            }
+            html += '</div>';
+            
+            tasksSection.innerHTML = html;
+            updateLevelsLock();
+        }
+        
+        // פונקציה לבדיקה ופתיחת רמות
+        function updateLevelsLock() {
+            const level1Completed = cubeStates[0] === 1 && cubeStates[1] === 1 && cubeStates[2] === 1;
+            const level2Completed = cubeStates[3] === 1 && cubeStates[4] === 1 && cubeStates[5] === 1;
+            
+            const level2 = document.getElementById('level2');
+            const level3 = document.getElementById('level3');
+            const level2Title = level2.querySelector('.level-title');
+            const level3Title = level3.querySelector('.level-title');
+            
+            // פתיחת רמה 2 אם רמה 1 הושלמה
+            if (level1Completed) {
+                level2.classList.remove('locked');
+                level2Title.classList.remove('locked');
+            } else {
+                level2.classList.add('locked');
+                level2Title.classList.add('locked');
+            }
+            
+            // פתיחת רמה 3 אם רמה 2 הושלמה
+            if (level2Completed && level1Completed) {
+                level3.classList.remove('locked');
+                level3Title.classList.remove('locked');
+            } else {
+                level3.classList.add('locked');
+                level3Title.classList.add('locked');
+            }
+        }
+        
+        // פונקציה להחלפת מצב קובייה
+        function toggleCube(index) {
+            const cubes = document.querySelectorAll('.cube');
+            
+            // החלפת המצב במערך (0 ל-1 או 1 ל-0)
+            cubeStates[index] = cubeStates[index] === 0 ? 1 : 0;
+            
+            // החלפת הצבע
+            if (cubeStates[index] === 1) {
+                cubes[index].classList.add('completed');
+            } else {
+                cubes[index].classList.remove('completed');
+            }
+            
+            // עדכון נעילת הרמות
+            updateLevelsLock();
+        }
+        
+        // טעינה ראשונית
+        loadTasks(0);
+    </script>
+</body>
+</html>
